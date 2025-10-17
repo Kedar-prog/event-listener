@@ -3,7 +3,7 @@ import { ethers } from 'ethers';
 import { ConfigService } from '@nestjs/config';
 import { StreamsRepository } from '../../../src/streams/streams.repository'
 import { Abi }  from '../abis/HederaStreamEscrow'
-import { StreamStatus } from '@prisma/client';
+import { StreamStatus, StreamUpdateStatus } from '@prisma/client';
 @Injectable()
 export class StreamListenerService implements OnModuleInit {
   private readonly logger = new Logger(StreamListenerService.name);
@@ -56,13 +56,16 @@ export class StreamListenerService implements OnModuleInit {
     // You can store or update related stream info here
     const stream = await this.streamRepository.findStream({ where: { id: streamId } });
 
-    if (stream) {
-      await this.streamRepository.updateStream({
-        where: { id: streamId },
-        data: { status: StreamStatus.ACTIVE },
-      });
-    } else {
-      this.logger.warn(`Stream not found for event: ${streamId}`);
+    await this.streamRepository.updateStream({where: {
+      id: streamId
+    }, data: {
+      status: StreamStatus.ACTIVE
+    }})
+
+    //TODO: Call HCS
+
+    if(stream.streamUpdated == StreamUpdateStatus.CREATED) {
+      console.log("Have to add changes")
     }
   }
 }
